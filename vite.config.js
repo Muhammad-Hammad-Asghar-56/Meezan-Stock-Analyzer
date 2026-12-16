@@ -1,0 +1,1 @@
+export default {root:'frontend',build:{outDir:'../dist',emptyOutDir:true},server:{host:'127.0.0.1',proxy:{'/api':'http://127.0.0.1:8765'},fs:{deny:['**/backend/**','**/*.sqlite*','**/*.log','**/*.eml','**/*.sqlite','**/.env*','**/*.pem','**/*.crt','**/.git/**']}}}

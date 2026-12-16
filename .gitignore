@@ -1,0 +1,19 @@
+AI Bot Making/
+*.eml
+*.sqlite*
+.cache/
+.venv/
+node_modules/
+dist/
+__pycache__/
+.env*
+server-*.log
+google-client-id.txt
+.netlify/
+public-build/
+backend/data/
+*.pem
+*.key
+client_secret*.json
+credentials.json
+token.json
