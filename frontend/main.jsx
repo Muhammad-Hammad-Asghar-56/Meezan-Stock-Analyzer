@@ -124,8 +124,8 @@ function App(){
  const visible=all.filter(a=>(!cat||a.at(-1).category===cat)&&a.at(-1).name.toLowerCase().includes(search.toLowerCase()))
  const latest=all.map(a=>a.at(-1).report).sort().at(-1)
  const annual=['Fixed Income Funds','Money Market Fund'].includes(last.category)
- return <><header><strong><i>↗</i> Fundscope</strong><span>Al Meezan Investments</span><small>{data.snapshot?'Snapshot ? '+day(data.snapshot):connected?'● Data connected':'○ Reconnecting'}</small></header>
- <main><div className="heading"><h1>Fund explorer</h1><span>{data.reports} reports · Latest report {day(latest)}</span></div>
+ return <><header><strong><i>↗</i> Fundscope</strong><span>Al Meezan Investments</span><small>{data.snapshot?'Snapshot - '+day(data.snapshot):connected?'● Data connected':'○ Reconnecting'}</small></header>
+ <main><div className="heading"><h1>Fund explorer</h1>{data.snapshot&&<a href="/reports/">Report archive</a>}<span>{data.reports} reports · Latest report {day(latest)}</span></div>
  {!!data.errors.length&&<p>{data.errors.length} reports could not be read.</p>}
  <div className="grid"><aside><h3>Compare price gains across {visible.length} funds & plans</h3>
  <input placeholder="Search funds…" aria-label="Search funds" value={search} onChange={e=>find(e.target.value)}/>

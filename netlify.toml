@@ -1,0 +1,15 @@
+[build]
+  command = "npm run snapshot"
+  publish = "public-build"
+
+[build.environment]
+  NODE_VERSION = "22"
+  PYTHON_VERSION = "3.12"
+
+[context.dev]
+  command = "npm run snapshot"
+
+[[headers]]
+  for = "/reports/*"
+  [headers.values]
+    X-Robots-Tag = "noindex"

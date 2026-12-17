@@ -14,5 +14,6 @@ payload = dict(funds=funds, forecasts=data['forecasts'], reports=data['reports']
 text = json.dumps(payload,allow_nan=False,separators=(',',':'))
 if any(marker in text for marker in ['@','GOCSPX','Message-ID','.eml','apps.googleusercontent.com']):
     raise SystemExit('Unexpected content in export')
-Path('public-build/funds.json').write_text(text,encoding='utf8')
+Path('published').mkdir(exist_ok=True)
+Path('published/funds.json').write_text(text,encoding='utf8')
 print('Published dataset:',len(funds),'series and',data['reports'],'reports')
