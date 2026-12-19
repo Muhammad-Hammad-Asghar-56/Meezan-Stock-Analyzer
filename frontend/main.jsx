@@ -1,5 +1,7 @@
 import Calculator from './Calculator.jsx'
 import Forecast from './Forecast.jsx'
+import Portfolio from './Portfolio.jsx'
+import AuthPage from './AuthPage.jsx'
 import React,{useState,useEffect} from 'react'
 import {createRoot} from 'react-dom/client'
 import './style.css'
@@ -95,8 +97,8 @@ function Graph({rows:history,mode,forecast}){
  </div>}
  </div></>
 }
-function App(){
- const [data,update]=useState(),[connected,status]=useState(false),[id,select]=useState('meezangoldfund'),[search,find]=useState(''),[cat,filter]=useState(''),[range,period]=useState(0),[mode,change]=useState('Price'),[amount,invest]=useState('100000')
+function App({initialFund}){
+ const [data,update]=useState(),[connected,status]=useState(false),[id,select]=useState(initialFund||'meezangoldfund'),[search,find]=useState(''),[cat,filter]=useState(''),[range,period]=useState(0),[mode,change]=useState('Price'),[amount,invest]=useState('100000')
  const [failed,setFailed]=useState(false)
  useEffect(()=>{
  if(import.meta.env.MODE==='snapshot'){
@@ -115,8 +117,11 @@ function App(){
  return ()=>es.close()},[])
  const all=Object.values(data?.funds||{}).sort((a,b)=>a.at(-1).name.localeCompare(b.at(-1).name))
  if(failed)return <main>Could not load fund prices. Refresh to retry.</main>
- if(!all.length)return <main>{data?'No fund reports available.':'Connecting to the server…'}</main>
- const series=data.funds[id]||all[0],last=series.at(-1)
+ if(!all.length)return <main>
+ {data?'No fund reports available.':'Connecting to the server…'}
+ {data&&import.meta.env.MODE!=='snapshot'&&<Portfolio funds={data.funds}/>}
+ </main>
+ const series=Object.hasOwn(data.funds,id)?data.funds[id]:all[0],last=series.at(-1)
  const rows=series.filter(r=>!range||Date.parse(last.date)-Date.parse(r.date)<=range*86400000)
  const prices=rows.map(val),delta=prices.at(-1)-prices[0],gain=pct(rows)
  const moves=prices.slice(1).map((v,i)=>v-prices[i])
@@ -125,7 +130,7 @@ function App(){
  const latest=all.map(a=>a.at(-1).report).sort().at(-1)
  const annual=['Fixed Income Funds','Money Market Fund'].includes(last.category)
  return <><header><strong><i>↗</i> Fundscope</strong><span>Al Meezan Investments</span><small>{data.snapshot?'Snapshot - '+day(data.snapshot):connected?'● Data connected':'○ Reconnecting'}</small></header>
- <main><div className="heading"><h1>Fund explorer</h1>{data.snapshot&&<a href="/reports/">Report archive</a>}<span>{data.reports} reports · Latest report {day(latest)}</span></div>
+ <main><div className="heading"><h1>Fund explorer</h1>{import.meta.env.MODE!=='snapshot'&&<a href="#investments">My investments</a>}{import.meta.env.MODE==='snapshot'&&<a href="/reports/">Report archive</a>}<span>{data.reports} reports · Latest report {day(latest)}</span></div>
  {!!data.errors.length&&<p>{data.errors.length} reports could not be read.</p>}
  <div className="grid"><aside><h3>Compare price gains across {visible.length} funds & plans</h3>
  <input placeholder="Search funds…" aria-label="Search funds" value={search} onChange={e=>find(e.target.value)}/>
@@ -147,11 +152,22 @@ function App(){
  <Graph key={last.id+range} rows={rows} mode={mode} forecast={data.forecasts?.[last.id]}/>
  <small>{rows.length} observations · {day(rows[0].date)} – {day(last.date)} · Changes compare consecutive available prices. Gaps may span multiple days.</small>
  <Calculator series={series} result={data.forecasts?.[last.id]} amount={amount} invest={invest} gain={gain}/></section>
+ {import.meta.env.MODE!=='snapshot'&&<Portfolio series={series} funds={data.funds}/>}
  <Forecast result={data.forecasts?.[last.id]} last={last} amount={amount}/>
  <section><h3>Published returns</h3><small>{annual?'Annualized':'Absolute'} · As reported on {day(last.report)} · Launched {last.launched}</small>
  <div className="metrics">{Object.entries({MTD:last.mtd,FYTD:last.fytd,CYTD:last.cytd,FY26:last.prior,FY25:last.older,Inception:last.inception}).map(([k,v])=><div key={k}>{k}<b className={tone(parseFloat(v))}>{v||'—'}</b></div>)}</div>
  <details><summary>Price history · {rows.length} observations</summary><table><thead><tr>{['Validity','NAV','Repurchase','Offer','Change %','Report'].map(s=><th key={s}>{s}</th>)}</tr></thead><tbody>{rows.map((r,i)=><tr key={r.date}><td>{r.date}</td><td>{fmt(r.nav)}</td><td>{fmt(r.bid)}</td><td>{fmt(r.offer)}</td><td>{i?signed(pct([rows[i-1],r]),3):'—'}</td><td>{r.report}</td></tr>).reverse()}</tbody></table></details></section>
  </article></div></main></>
 }
-createRoot(document.getElementById('root')).render(<App/>)
+const params = new URLSearchParams(window.location.search)
+const path = window.location.pathname.replace(/\/$/, '')
+const fund = params.get('fund')
+const root = createRoot(document.getElementById('root'))
+if (import.meta.env.MODE !== 'snapshot' && (path === '/signin' || path === '/signup')) {
+ const signup = path === '/signup'
+ document.title = (signup ? 'Create account' : 'Sign in') + ' · Fundscope'
+ root.render(<AuthPage signup={signup} fund={fund} investments={params.get('view') === 'investments'}/>)
+} else {
+ root.render(<App initialFund={fund}/>)
+}
 

@@ -8,3 +8,36 @@
 .projection{display:flex;justify-content:space-between;gap:6px 16px;flex-wrap:wrap;margin:16px 0 8px;font-size:13px;color:#46606d}
 .earnings .metrics{align-items:flex-start}.earnings small{display:block}.earnings .calc button{padding:6px 8px;margin:2px}.earnings p{font-size:13px;color:#46606d}
 .plot{position:relative}.plot svg{display:block;touch-action:pan-y;user-select:none}.point-tip{position:absolute;z-index:2;pointer-events:none;background:#102e3c;color:#e2eef5;padding:9px 12px;border-radius:9px;font-size:12px;width:max-content;max-width:45%;box-shadow:0 4px 16px #102e3c29}.point-tip strong{display:block;color:white;font-size:14px}
+.portfolio-form{display:flex;flex-wrap:wrap;align-items:end;gap:12px}
+.portfolio-form label{display:grid;gap:4px}
+.portfolio-form input,.portfolio-form select{width:100%;margin:0}
+.portfolio button:disabled{opacity:.55;cursor:default}
+.investment{border-top:1px solid #e4ecee;margin-top:16px;padding-top:14px}
+.investment h4{margin:0;font-size:15px}
+.investment details{margin-top:8px}
+.investment th:first-child,.investment td:first-child{text-align:left}
+.investment caption{text-align:left;padding:8px}
+.portfolio-entry a+a{margin-left:14px}
+.primary-link{display:inline-block;background:#163c4b;color:white;padding:8px 14px;border-radius:8px;text-decoration:none;font-weight:600}
+.primary-link:hover,.auth-submit:hover{background:#205567}
+.auth-page{min-height:100vh;background:radial-gradient(ellipse at top,#dcefe9,#f2f6f7 65%)}
+.auth-page header{justify-content:space-between}
+.brand,.auth-back{color:white;text-decoration:none}
+.brand{font-size:21px;font-weight:700}
+.auth-back:hover{text-decoration:underline}
+.auth-main{max-width:440px;margin:clamp(32px,9vh,100px) auto 32px}
+.auth-card{padding:clamp(20px,6vw,36px);box-shadow:0 12px 35px #102e3c0d}
+.auth-card>p{color:#46606d;margin:10px 0 24px}
+.auth-form{display:grid;gap:8px}
+.auth-form label{font-weight:600}
+.auth-form label:not(:first-child){margin-top:8px}
+.auth-form input{width:100%;min-width:0;min-height:44px}
+.auth-form small{margin-top:-3px}
+.auth-password{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px}
+.auth-password button{background:#eef4f5}
+.auth-submit{margin-top:12px;min-height:44px}
+.auth-submit:disabled{opacity:.65;cursor:wait}
+.auth-card .auth-switch{margin:20px 0 0}
+.auth-switch a,.portfolio-entry a:not(.primary-link){color:#006854}
+.auth-error{margin:4px 0;color:#a23447}
+.auth-page :focus-visible,.portfolio-entry :focus-visible{outline:2px solid #00886e;outline-offset:3px}

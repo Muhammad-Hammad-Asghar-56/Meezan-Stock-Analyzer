@@ -22,6 +22,12 @@ Run `npm.cmd run build` to refresh dist. Run `npm.cmd run dev` for Vite with the
 
 No broker connection, model predictions or automated trading are enabled.
 
+## Investment tracking
+
+In the FastAPI dashboard, open **My investments** to reach the separate sign-in (`/signin`) or sign-up (`/signup`) page. You can browse funds as a guest. After signing in, select a fund in the explorer, then save an amount and a date with a reported price. Each entry shows its value and gains on available price dates. Alternative funds use the same starting amount and must have prices on both the purchase date and the latest date shown for your investment. The calculation uses NAV or repurchase prices and excludes distributions, transaction costs and taxes.
+
+Accounts and investments are stored in a private SQLite file alongside the reports database. With the default configuration this is `backend/data/reports.sqlite.portfolio.sqlite`. The static snapshot contains the fund explorer and public reports. Account features require the FastAPI service.
+
 ## Nightly owner mailbox sync
 
 The FastAPI process runs nightly.py at 22:00 Asia/Karachi. Run one always-on worker with a persistent SQLite volume. For hosting, build the frontend with npm install and npm run build. Install the Python dependencies from backend/requirements.txt. Start with python -m uvicorn backend.server:app --host 0.0.0.0 --port "$PORT" --workers 1 behind the host's HTTPS endpoint. Set FUNDSCOPE_HOSTNAME to the public hostname without a scheme or port. Set FUNDSCOPE_DB to an absolute filename on a mounted private writable volume. Seed the volume with a consistent backup of backend/data/reports.sqlite if you need the current archive on the host. Never place the database, email, credentials or logs under dist. The database contains private raw email.

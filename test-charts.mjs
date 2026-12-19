@@ -25,8 +25,11 @@ const node={addEventListener:(name,fn)=>{wheel=fn}}
 const interactive=new Function('React','useState',code+';return Graph')(
  {...React,useRef:()=>({current:node}),useEffect:fn=>fn()},
  initial=>{const i=cursor++;return [state[i]??initial,v=>{state[i]=v}]})
-const id=Object.keys(forecasts).find(k=>forecasts[k].points)
-const rows=funds[id],forecast=forecasts[id]
+// The live API hides expired forecasts. Use matching archived rows for interaction checks.
+const fixture=JSON.parse(fs.readFileSync('published/funds.json','utf8'))
+const id=Object.keys(fixture.forecasts).find(k=>fixture.forecasts[k].points?.length)
+assert(id, 'The chart fixture needs one forecast with points')
+const rows=fixture.funds[id],forecast=fixture.forecasts[id]
 function render(mode='Price'){
  cursor=0
  const tree=interactive({rows,mode,forecast})

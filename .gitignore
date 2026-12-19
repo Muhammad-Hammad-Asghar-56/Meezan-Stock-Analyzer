@@ -17,3 +17,6 @@ backend/data/
 client_secret*.json
 credentials.json
 token.json
+
+/local-demo-capture/
+/fundscope-demo/

@@ -6,14 +6,18 @@ from pathlib import Path
 import uvicorn
 from . import nightly
 from .forecast import forecast
+from .portfolio import Portfolio
+from .portfolio_api import portfolio_router
 from fastapi import FastAPI
 from starlette.middleware.trustedhost import TrustedHostMiddleware
-from fastapi.responses import StreamingResponse
+from fastapi.responses import FileResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 
 ROOT = Path(__file__).resolve().parent
 MAIL = ROOT.parent / "AI Bot Making"
 DB = Path(os.getenv("FUNDSCOPE_DB", ROOT / "data" / "reports.sqlite"))
+PORTFOLIO = Portfolio(DB.with_name(DB.name + '.portfolio.sqlite'))
+PUBLIC_SNAPSHOT = ROOT.parent / 'published' / 'funds.json'
 ALIASES = {
     "meezandailyincomeplani":"meezandailyincomefundmdipi",
     "meezanislamicincomefundtypecunits":"meezanislamicincomefundtypec",
@@ -106,6 +110,18 @@ def chart_data(records,count,errors):
                 forecasts={k:forecast(v,today,latest) for k,v in series.items()})
 
 snapshot={}
+
+def load_snapshot():
+    current = refresh()
+    if current['funds'] or not PUBLIC_SNAPSHOT.is_file():
+        return current
+    public = json.loads(PUBLIC_SNAPSHOT.read_text(encoding='utf-8'))
+    today = datetime.now(nightly.ZONE).date().isoformat()
+    if public['snapshot'] != today:
+        public['forecasts'] = {key: {'reason': 'Forecast expired. A fresh data snapshot is needed.'}
+                               for key in public['funds']}
+    return public
+
 def signature():
     return (datetime.now(nightly.ZONE).date(), DB.stat().st_mtime_ns if DB.exists() else None,
             sorted((p.name,p.stat().st_mtime_ns,p.stat().st_size) for p in MAIL.glob('*.eml')))
@@ -117,7 +133,7 @@ async def watch(previous):
         try:
             current=signature()
             if current!=previous:
-                snapshot=await asyncio.to_thread(refresh)
+                snapshot=await asyncio.to_thread(load_snapshot)
                 previous=current
         except Exception: logging.exception('Refresh failed')
 
@@ -125,7 +141,8 @@ async def watch(previous):
 async def lifespan(app):
     global snapshot
     before=signature()
-    snapshot=refresh()
+    PORTFOLIO.initialize()
+    snapshot=load_snapshot()
     task=asyncio.create_task(watch(before))
     job=asyncio.create_task(nightly.schedule(DB,nightly.config(owner_client_id()),parse_reports))
     try: yield
@@ -179,6 +196,17 @@ async def events():
             else: yield ': ping\n\n'
             await asyncio.sleep(2)
     return StreamingResponse(stream(),media_type='text/event-stream',headers={'Cache-Control':'no-store'})
+
+app.include_router(portfolio_router(PORTFOLIO, lambda: snapshot.get('funds', {})))
+
+
+@app.get('/signin', include_in_schema=False)
+@app.get('/signin/', include_in_schema=False)
+@app.get('/signup', include_in_schema=False)
+@app.get('/signup/', include_in_schema=False)
+def account_page():
+    return FileResponse(ROOT.parent / 'dist' / 'index.html', media_type='text/html')
+
 
 app.mount('/',StaticFiles(directory=ROOT.parent/'dist',html=True,check_dir=False))
 if __name__=='__main__': uvicorn.run(app,host='127.0.0.1',port=8765)
